@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token Launch Radar — Pre-Token Protocol Valuation &amp; Farm Desk</title>
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">TR</div>
+        <div>
+          <h1>Token Launch Radar</h1>
+          <p class="subtitle">Empirical peer-anchored implied valuation &amp; actionable farm desk · <span id="meta-asof">Snapshot</span></p>
+        </div>
+      </div>
+      <div class="view-tabs" role="tablist">
+        <button class="tab-btn active" id="tab-radar" role="tab" aria-selected="true">Pre-Token Radar</button>
+        <button class="tab-btn" id="tab-live" role="tab" aria-selected="false">Live Benchmarks</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Radar summary metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Watchlist Coverage</span>
+        <strong class="kpi-value mono" id="kpi-watchlist">--</strong>
+        <span class="kpi-sub" id="kpi-watchlist-sub">Floor &ge; $50M TVL, no token recorded</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Total Implied Launch Value</span>
+        <strong class="kpi-value mono accent-blue" id="kpi-implied">--</strong>
+        <span class="kpi-sub" id="kpi-implied-sub">Across ranked pre-token protocols</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Tracked Pre-Token TVL</span>
+        <strong class="kpi-value mono" id="kpi-tvl">--</strong>
+        <span class="kpi-sub" id="kpi-tvl-sub">Sealed DefiLlama snapshot</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Empirical Live Anchor</span>
+        <strong class="kpi-value mono accent-green" id="kpi-anchor">--</strong>
+        <span class="kpi-sub" id="kpi-anchor-sub">Median MCAP/TVL across live tokens</span>
+      </article>
+    </section>
+
+    <section class="toolbar" id="radar-toolbar" aria-label="Filter and sort controls">
+      <div class="filter-group">
+        <input type="search" id="search-input" class="control input-search" placeholder="Search protocol, slug, chain, category..." aria-label="Search protocols" />
+        <div class="pill-group" role="group" aria-label="Tier filter">
+          <button class="pill active" data-tier="all">All</button>
+          <button class="pill" data-tier="watchlist">Watchlist</button>
+          <button class="pill" data-tier="early">Early</button>
+        </div>
+        <select id="category-select" class="control" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+        </select>
+        <select id="chain-select" class="control" aria-label="Filter by chain">
+          <option value="all">All Chains</option>
+        </select>
+        <select id="sort-select" class="control" aria-label="Sort by">
+          <option value="rank">Sort: Implied Value (Rank)</option>
+          <option value="tvl">Sort: TVL (High &rarr; Low)</option>
+          <option value="change_7d">Sort: 7d Growth</option>
+          <option value="multiple">Sort: Effective Multiple</option>
+          <option value="age">Sort: Days Without Token</option>
+        </select>
+        <button id="reset-btn" class="btn-ghost" type="button">Reset</button>
+      </div>
+      <div class="result-meta mono" id="result-count">Showing 0 protocols</div>
+    </section>
+
+    <main class="workspace" id="radar-view">
+      <div class="board-pane">
+        <div class="table-wrap">
+          <table class="radar-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-proto">Protocol</th>
+                <th class="col-cat">Category</th>
+                <th class="col-num">TVL</th>
+                <th class="col-num">7d &Delta;</th>
+                <th class="col-num">Multiple</th>
+                <th class="col-num">Implied Value</th>
+                <th class="col-farm">Farm Cost &amp; Time</th>
+              </tr>
+            </thead>
+            <tbody id="board-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="detail-pane" id="detail-pane" aria-label="Protocol detail view">
+        <div id="detail-content" class="detail-inner"></div>
+      </aside>
+    </main>
+
+    <main class="live-view hidden" id="live-view">
+      <div class="live-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Category Valuation Multiples (Live Tokens)</h2>
+            <span class="panel-note">Empirical Bayes anchor used to value pre-token protocols</span>
+          </div>
+          <div class="table-wrap">
+            <table class="radar-table compact">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="col-num">Live Peers</th>
+                  <th class="col-num">P25 MCAP/TVL</th>
+                  <th class="col-num">Median</th>
+                  <th class="col-num">P75 MCAP/TVL</th>
+                </tr>
+              </thead>
+              <tbody id="cat-bench-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Top Live Token Protocols (Excluded from Pre-Token Board)</h2>
+            <span class="panel-note">Protocols with active trading tokens in the sealed snapshot</span>
+          </div>
+          <div class="table-wrap">
+            <table class="radar-table compact">
+              <thead>
+                <tr>
+                  <th>Protocol</th>
+                  <th>Symbol</th>
+                  <th>Category</th>
+                  <th class="col-num">TVL</th>
+                  <th class="col-num">Market Cap</th>
+                  <th class="col-num">MCAP/TVL</th>
+                </tr>
+              </thead>
+              <tbody id="live-proto-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Valuation model: Empirical Bayes category MCAP/TVL median &times; Scale &times; 7d Momentum &times; Maturity &times; Multi-chain factor.</span>
+      <span>Note: "Pre-token" means DefiLlama records no token in this sealed snapshot; implied values are model estimates, not financial advice.</span>
+    </footer>
+  </div>
+
+  <script src="../data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
